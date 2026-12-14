@@ -2078,11 +2078,15 @@ function setConnection(on, text) {
 
 async function connect(base, key) {
   const client = new TiinyClient(base, key);
-  const info = await client.deviceInfo();
+  // La liste des modèles vérifie l'adresse et la clé. Depuis une mise à jour de TiinyOS (décembre 2026),
+  // /api/v1/sys/device_info ne renvoie plus d'en-têtes CORS : depuis une page web, le navigateur bloque la
+  // requête. Le nom de l'appareil et la version de TiinyOS ne sont donc qu'un bonus.
+  await client.models();
+  const info = await client.deviceInfo().catch(() => null);
   state.client = client;
   await refreshModels();
   const link = client.base.includes('172.') ? 'USB' : client.base.replace(/^https?:\/\//, '');
-  setConnection(true, `${info.device_name} · ${link} · TiinyOS ${info.tiiny_os}`);
+  setConnection(true, [info?.device_name || 'Tiiny', link, info?.tiiny_os && `TiinyOS ${info.tiiny_os}`].filter(Boolean).join(' · '));
 }
 
 // La clé reste enregistrée dans ce navigateur pour faciliter la reconnexion, mais la page ne se reconnecte plus seule.
