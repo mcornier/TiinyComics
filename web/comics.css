@@ -338,3 +338,9 @@ body.retouching .hide-retouch { display: none; }
   .retouch-view { flex: none; height: 72vh; }
   .edit-options { overflow-x: auto; }
 }
+
+/* Barre du haut : un message de connexion long (erreur) est tronqué au lieu de passer sous les boutons. */
+.topbar-side h1 { flex: none; }
+.topbar .device, #deviceBtn { min-width: 0; max-width: 100%; }
+#deviceBtn > :not(#connText) { flex: none; }
+#connText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

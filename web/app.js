@@ -2070,6 +2070,8 @@ function setConnection(on, text) {
   connectionLabel = on ? text : null;
   $('connDot').classList.toggle('on', on);
   $('connText').textContent = text;
+  // Le libellé est tronqué dans la barre : le texte complet reste au survol.
+  $('connText').title = text;
   $('deviceBtn').disabled = !state.client;
   if (!state.client) toggleDevicePanel(false);
   renderConnButton();
@@ -2480,6 +2482,7 @@ async function start() {
       await connect(baseUrl, apiKey);
     } catch (err) {
       setConnection(false, err.message);
+      setStatus(err.message, { error: true });
     }
   } else if (!baseUrl || !apiKey) {
     openSettings();
