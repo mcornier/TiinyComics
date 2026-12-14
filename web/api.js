@@ -70,7 +70,11 @@ class TiinyClient {
       });
     } catch (err) {
       if (err.name === 'AbortError') throw err;
-      throw new TiinyError(t(this.localNetwork ? 'errLocalNetwork' : 'errUnreachable', { base: this.base }), 0);
+      // Un nom (tiinyhost.local) peut se résoudre en IPv6 globale : Chrome la classe « public » et la bloque
+      // depuis une page https, même avec l'autorisation réseau local. L'adresse IPv4 du Tiiny passe.
+      const named = !/^https?:\/\/(\d{1,3}(\.\d{1,3}){3}|\[[^\]]*\])(:\d+)?$/i.test(this.base);
+      const key = this.localNetwork ? (named ? 'errLocalName' : 'errLocalNetwork') : 'errUnreachable';
+      throw new TiinyError(t(key, { base: this.base }), 0);
     }
     // Une page HTML ne vient pas de l'API du Tiiny : mauvaise adresse, ou portail d'un autre service.
     if (/text\/html/i.test(response.headers.get('content-type') || '')) {
